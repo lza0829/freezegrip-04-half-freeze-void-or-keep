@@ -40,8 +40,7 @@ def tasks(group_id: str | None = None):
 
 @router.get("/冻态")
 def freeze_states():
-    with db() as con:
-        return rows(con, "SELECT * FROM freeze_state ORDER BY group_id")
+    return svc.list_freeze_states()
 
 
 @router.get("/策略")

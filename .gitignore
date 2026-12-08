@@ -1,6 +1,12 @@
 data/*.db
+data/
 __pycache__/
 *.pyc
 node_modules/
 dist/
 .DS_Store
+.venv/
+venv/
+# 两档证据目录保留目录与 .gitkeep，运行产生的半截证据 JSON 不入库
+half_frz_void/*.json
+half_frz_crack/*.json

@@ -38,4 +38,44 @@ export const api = {
   events: () => req("/事记"),
   verify: () => req("/合缝"),
   health: () => req("/健康"),
+  halfConfig: () => req("/半截/配置"),
+  halfList: () => req("/半截"),
+  halfEvidence: () => req("/半截/证据"),
+  halfGet: (token, attempt) =>
+    req(`/半截/${encodeURIComponent(token)}${attempt ? `?attempt=${attempt}` : ""}`),
+  halfBegin: (groupId, body) =>
+    req(`/组/${groupId}/半截开启`, { method: "POST", body: JSON.stringify(body || {}) }),
+  halfHeartbeat: (token, sessionId) =>
+    req(`/半截/${encodeURIComponent(token)}/心跳`, {
+      method: "POST",
+      body: JSON.stringify({ session_id: sessionId || "" }),
+    }),
+  halfDisconnect: (token, body) =>
+    req(`/半截/${encodeURIComponent(token)}/断连`, {
+      method: "POST",
+      body: JSON.stringify(body || {}),
+      keepalive: true,
+    }),
+  halfCommit: (token, sessionId) =>
+    req(`/半截/${encodeURIComponent(token)}/提交`, {
+      method: "POST",
+      body: JSON.stringify({ session_id: sessionId || "" }),
+    }),
+  halfCancel: (token) =>
+    req(`/半截/${encodeURIComponent(token)}/取消`, { method: "POST" }),
+  halfRecover: (sessionId) =>
+    req("/半截/恢复", {
+      method: "POST",
+      body: JSON.stringify({ session_id: sessionId || "" }),
+    }),
+  halfSealCommit: (token, attempt) =>
+    req(`/半截/${encodeURIComponent(token)}/续冻`, {
+      method: "POST",
+      body: JSON.stringify(attempt ? { attempt } : {}),
+    }),
+  halfSealVoid: (token, attempt) =>
+    req(`/半截/${encodeURIComponent(token)}/销缝`, {
+      method: "POST",
+      body: JSON.stringify(attempt ? { attempt } : {}),
+    }),
 };

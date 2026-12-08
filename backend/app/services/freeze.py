@@ -1,6 +1,7 @@
 from __future__ import annotations
 from datetime import datetime, timezone
 from app.db import db, one, rows, log
+from app.services import half_freeze as hf
 
 
 def _now() -> str:
@@ -12,12 +13,27 @@ def list_groups():
         gs = rows(con, "SELECT * FROM groups ORDER BY id")
         for g in gs:
             fs = one(con, "SELECT * FROM freeze_state WHERE group_id=?", (g["id"],))
-            g["frozen"] = bool(fs and fs["frozen"])
+            frozen = bool(fs and fs["frozen"])
+            g["frozen"] = frozen
             g["freeze_since"] = fs["since"] if fs else None
+            g["pin_state"] = hf.pin_state_for(con, g["id"], 1 if frozen else 0)
+            g["half"] = hf.half_summary(con, g["id"])
             g["task_count"] = one(
                 con, "SELECT COUNT(*) AS c FROM tasks WHERE group_id=?", (g["id"],)
             )["c"]
         return gs
+
+
+def list_freeze_states():
+    """冻态钉：原始 frozen 位之外，给出三态钉 pin_state 与当前半截卷。"""
+    with db() as con:
+        out = []
+        for r in rows(con, "SELECT * FROM freeze_state ORDER BY group_id"):
+            frozen = int(r["frozen"])
+            r["pin_state"] = hf.pin_state_for(con, r["group_id"], frozen)
+            r["half"] = hf.half_summary(con, r["group_id"])
+            out.append(r)
+        return out
 
 
 def list_tasks(group_id: str | None = None):
@@ -181,9 +197,39 @@ def verify():
                 bad = [t["id"] for t in tasks if t["state"] == "冻结"]
                 if bad:
                     issues.append(f"{gid} 未冻但任务仍冻: {','.join(bad)}")
+
+        # 半截冻裂缝档：不是硬撕裂，而是必须被合缝卷明确解释的未完成挂起。
+        half_cracks = []
+        notes = []
+        for h in rows(con, "SELECT * FROM half_freeze WHERE phase='cracked' ORDER BY id"):
+            explanation = h["detail"] or hf._seam_explanation(h, "crack_visible")
+            item = {
+                "token": h["token"],
+                "group_id": h["group_id"],
+                "attempt": h["attempt"],
+                "half_ref": f"{h['token']}#a{h['attempt']:03d}",
+                "track": h["track"],
+                "run_id": h["run_id"],
+                "evidence_file": h["evidence_file"],
+                "since": h["resolved_at"] or h["created_at"],
+                "explanation": explanation,
+            }
+            half_cracks.append(item)
+            notes.append(explanation)
+
+        hard_ok = len(issues) == 0
+        if hard_ok and not half_cracks:
+            seam = "合缝"
+        elif hard_ok and half_cracks:
+            seam = "裂缝在档"
+        else:
+            seam = "撕裂"
         return {
-            "ok": len(issues) == 0,
+            "ok": hard_ok,
+            "seam": seam,
             "issues": issues,
+            "half_cracks": half_cracks,
+            "notes": notes,
             "groups": list_groups(),
             "policy": one(con, "SELECT * FROM policy WHERE id=1"),
         }

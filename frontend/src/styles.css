@@ -144,3 +144,128 @@ th { color: var(--muted); font-weight: 600; }
     border-bottom: 1px solid var(--line);
   }
 }
+
+/* ===== 半截冻二次确认 / 两档恢复 ===== */
+.half-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: var(--frost);
+  background: rgba(126,200,216,0.12);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0.05rem 0.4rem;
+  font-size: 0.85em;
+  margin: 0 0.15rem;
+}
+.half-window-link {
+  color: var(--ice);
+  text-decoration: none;
+  font-size: 0.92rem;
+  white-space: nowrap;
+}
+.half-window-link:hover { text-decoration: underline; }
+.btn-primary {
+  border-color: var(--ok) !important;
+  background: rgba(111,191,138,0.16) !important;
+  color: #dff5e6 !important;
+}
+.btn-primary:hover { background: rgba(111,191,138,0.28) !important; }
+.btn-warn {
+  border-color: var(--warn) !important;
+  background: rgba(201,162,39,0.14) !important;
+  color: #f3e6b8 !important;
+}
+.btn-warn:hover { background: rgba(201,162,39,0.26) !important; }
+.confirm-bar {
+  margin-top: 0.9rem;
+  border: 1px solid var(--ice);
+  border-left: 4px solid var(--ice);
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(126,200,216,0.10), rgba(126,200,216,0.03));
+  padding: 0.9rem 1rem;
+  animation: bar-in 0.18s ease-out;
+}
+.thaw-bar {
+  border-color: #8fb7d9;
+  border-left-color: #8fb7d9;
+  background: linear-gradient(180deg, rgba(143,183,217,0.10), rgba(143,183,217,0.03));
+}
+@keyframes bar-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.confirm-bar-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+.confirm-title { font-weight: 700; color: var(--frost); font-size: 1.02rem; }
+.confirm-hint { margin: 0 0 0.7rem; }
+.confirm-actions { margin-bottom: 0; }
+.settle-box {
+  margin-top: 0.9rem;
+  border-radius: 8px;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--line);
+}
+.settle-void { border-left: 4px solid var(--ok); background: rgba(111,191,138,0.08); }
+.settle-crack, .settle-timeout {
+  border-left: 4px solid var(--warn);
+  background: rgba(201,162,39,0.08);
+}
+.settle-box p { margin: 0 0 0.5rem; }
+.section-title {
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  color: var(--frost);
+  margin: 1.1rem 0 0.5rem;
+}
+.sub-h2 { font-family: var(--sans); font-size: 0.85rem; color: var(--muted); font-weight: 400; margin-left: 0.5rem; }
+.cfg-line { font-size: 0.82rem; word-break: break-all; }
+.ok-text { color: var(--ok); }
+.warn-text { color: var(--warn); }
+.tag.phase-confirming { color: var(--warn); border-color: var(--warn); }
+.tag.phase-voided { color: var(--ok); border-color: var(--ok); }
+.tag.phase-cracked { color: var(--bad); border-color: var(--bad); }
+.tag.phase-committed { color: var(--ice); border-color: var(--ice); }
+.pin-crack-note {
+  display: block;
+  color: var(--warn);
+  font-size: 0.78rem;
+  margin-top: 0.2rem;
+}
+tr.row-focus { background: rgba(201,162,39,0.10); }
+.evidence-cell code { font-size: 0.78rem; word-break: break-all; }
+.half-detail { color: var(--muted); font-size: 0.82rem; line-height: 1.5; max-width: 26rem; }
+.half-actions { margin: 0.35rem 0 0; gap: 0.4rem; }
+.half-actions button { padding: 0.25rem 0.6rem; font-size: 0.85rem; }
+.mouth-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8rem;
+  margin-top: 1.1rem;
+}
+.mouth {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.7rem 0.9rem;
+  background: rgba(0,0,0,0.15);
+}
+.mouth h3 { margin: 0 0 0.5rem; font-size: 0.95rem; }
+.mouth-void { border-top: 3px solid var(--ok); }
+.mouth-crack { border-top: 3px solid var(--warn); }
+.mouth ul { margin: 0; padding-left: 1.1rem; }
+.mouth li { margin-bottom: 0.35rem; font-size: 0.82rem; word-break: break-all; }
+.crack-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.6rem; }
+.crack-card {
+  border: 1px solid var(--warn);
+  border-left: 4px solid var(--warn);
+  border-radius: 8px;
+  padding: 0.7rem 0.9rem;
+  background: rgba(201,162,39,0.07);
+}
+.crack-card p { margin: 0.4rem 0 0; color: var(--ink); font-size: 0.9rem; line-height: 1.6; }
+@media (max-width: 900px) {
+  .mouth-grid { grid-template-columns: 1fr; }
+}

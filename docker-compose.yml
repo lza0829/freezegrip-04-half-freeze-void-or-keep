@@ -6,8 +6,13 @@ services:
     ports: ["14300:14300"]
     environment:
       FREEZEGRIP_DB: /data/freezegrip.db
+      HALF_FRZ_VOID_DIR: /half_frz_void
+      HALF_FRZ_CRACK_DIR: /half_frz_crack
+      HALF_HEARTBEAT_TTL: "8"
     volumes:
       - ./data:/data
+      - ./half_frz_void:/half_frz_void
+      - ./half_frz_crack:/half_frz_crack
   web:
     build: ./frontend
     ports: ["9300:80"]
